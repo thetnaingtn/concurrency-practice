@@ -12,6 +12,7 @@ func main() {
 		for {
 			select {
 			case <-done:
+				fmt.Println("Done signal received")
 				return
 			default:
 				fmt.Println("Repeatedly doing something")

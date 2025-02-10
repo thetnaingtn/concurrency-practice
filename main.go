@@ -2,24 +2,27 @@ package main
 
 import (
 	"fmt"
-	"sync"
+	"time"
 )
 
 func main() {
-	ch := make(chan string, 6)
+	done := make(chan struct{})
 
-	var wg sync.WaitGroup
-	wg.Add(6)
-	for i := 0; i < 6; i++ {
-		go func() {
-			defer wg.Done()
-			ch <- fmt.Sprintf("Hello from goroutine %d", i)
-		}()
-	}
+	go func() {
+		for {
+			select {
+			case <-done:
+				return
+			default:
+				fmt.Println("Repeatedly doing something")
+			}
+		}
+	}()
 
-	wg.Wait()
-	close(ch)
-	for str := range ch {
-		fmt.Println(str)
-	}
+	// Simulate a long running task
+	time.Sleep(1 * time.Minute)
+	close(done)
+
+	fmt.Println("Done")
+
 }

@@ -5,25 +5,31 @@ import (
 	"time"
 )
 
-func main() {
-	done := make(chan struct{})
-
+func doWork(done <-chan any, strs <-chan string) <-chan any {
+	terminate := make(chan any)
 	go func() {
+		defer close(terminate)
+		defer fmt.Println("doWork exited")
 		for {
 			select {
+			case s := <-strs:
+				fmt.Printf("received: %s\n", s)
 			case <-done:
-				fmt.Println("Done signal received")
 				return
-			default:
-				fmt.Println("Repeatedly doing something")
 			}
 		}
 	}()
 
-	// Simulate a long running task
-	time.Sleep(1 * time.Minute)
+	return terminate
+}
+
+func main() {
+
+	done := make(chan any)
+	terminate := doWork(done, nil)
+
+	time.Sleep(1 * time.Second)
 	close(done)
-
-	fmt.Println("Done")
-
+	<-terminate
+	fmt.Println("main exited")
 }
